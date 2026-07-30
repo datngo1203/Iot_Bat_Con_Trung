@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "author": "Sinh viên",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 0, "left": -50, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -100, "left": 150, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btn_ir", "top": -100, "left": 320, "attrs": { "color": "green" } },
+    { "type": "wokwi-resistor", "id": "r_btn", "top": -80, "left": 380, "attrs": { "value": "1000" } },
+    { "type": "wokwi-led", "id": "led_uv", "top": 100, "left": 320, "attrs": { "color": "purple" } },
+    { "type": "wokwi-resistor", "id": "r_led", "top": 120, "left": 380, "attrs": { "value": "220" } },
+    { "type": "wokwi-dc-motor", "id": "motor_fan", "top": 100, "left": 480, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX0", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX0", "$serialMonitor:TX", "", [] ],
+
+    [ "dht1:VCC", "esp:3V3", "red", [] ],
+    [ "dht1:GND", "esp:GND.1", "black", [] ],
+    [ "dht1:SDA", "esp:D4", "green", [] ],
+
+    [ "btn_ir:1.l", "esp:3V3", "red", [] ],
+    [ "btn_ir:2.l", "r_btn:1", "blue", [] ],
+    [ "r_btn:2", "esp:GND.2", "black", [] ],
+    [ "btn_ir:2.l", "esp:D5", "blue", [] ],
+
+    [ "led_uv:A", "r_led:1", "purple", [] ],
+    [ "r_led:2", "esp:D18", "purple", [] ],
+    [ "led_uv:C", "esp:GND.3", "black", [] ],
+
+    [ "motor_fan:VCC", "esp:D19", "orange", [] ],
+    [ "motor_fan:GND", "esp:GND.4", "black", [] ]
+  ]
+}
