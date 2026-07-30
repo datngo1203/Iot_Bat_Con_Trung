@@ -9,26 +9,33 @@
     { "type": "wokwi-resistor", "id": "r_btn", "top": -80, "left": 380, "attrs": { "value": "1000" } },
     { "type": "wokwi-led", "id": "led_uv", "top": 100, "left": 320, "attrs": { "color": "purple" } },
     { "type": "wokwi-resistor", "id": "r_led", "top": 120, "left": 380, "attrs": { "value": "220" } },
-    { "type": "wokwi-dc-motor", "id": "motor_fan", "top": 100, "left": 480, "attrs": {} }
+    
+    { "type": "wokwi-relay-module", "id": "relay_fan", "top": 30, "left": 550, "attrs": {} },
+    { "type": "wokwi-dc-motor", "id": "motor_fan", "top": 150, "left": 550, "attrs": {} }
   ],
   "connections": [
     [ "esp:TX0", "$serialMonitor:RX", "", [] ],
     [ "esp:RX0", "$serialMonitor:TX", "", [] ],
-
+    
     [ "dht1:VCC", "esp:3V3", "red", [] ],
     [ "dht1:GND", "esp:GND.1", "black", [] ],
     [ "dht1:SDA", "esp:D4", "green", [] ],
-
+    
     [ "btn_ir:1.l", "esp:3V3", "red", [] ],
     [ "btn_ir:2.l", "r_btn:1", "blue", [] ],
     [ "r_btn:2", "esp:GND.2", "black", [] ],
     [ "btn_ir:2.l", "esp:D5", "blue", [] ],
-
+    
     [ "led_uv:A", "r_led:1", "purple", [] ],
     [ "r_led:2", "esp:D18", "purple", [] ],
     [ "led_uv:C", "esp:GND.3", "black", [] ],
-
-    [ "motor_fan:VCC", "esp:D19", "orange", [] ],
-    [ "motor_fan:GND", "esp:GND.4", "black", [] ]
+    
+    [ "relay_fan:VCC", "esp:3V3", "red", [] ],
+    [ "relay_fan:GND", "esp:GND.1", "black", [] ],
+    [ "relay_fan:IN", "esp:D19", "orange", [] ],
+    
+    [ "relay_fan:COM", "esp:3V3", "red", [] ],
+    [ "relay_fan:NO", "motor_fan:VCC", "red", [] ],
+    [ "motor_fan:GND", "esp:GND.1", "black", [] ]
   ]
 }
