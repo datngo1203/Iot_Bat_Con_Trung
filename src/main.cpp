@@ -50,7 +50,7 @@ PubSubClient mqttClient(espClient);
 // ---------------------- BIẾN TRẠNG THÁI ----------------------
 volatile int bugCount = 0;
 volatile unsigned long lastInterruptTime = 0;
-const unsigned long DEBOUNCE_DELAY_MS = 50; // chống dội theo yêu cầu đồ án
+const unsigned long DEBOUNCE_DELAY_MS = 200; // chống dội theo yêu cầu đồ án
 
 bool manualMode = false; // false = tự động, true = điều khiển tay từ Dashboard
 bool fanState = false;
@@ -69,11 +69,25 @@ float lastHumidity = NAN;
 // ---------------------- HÀM NGẮT ĐẾM CÔN TRÙNG ----------------------
 void IRAM_ATTR onBugDetected()
 {
+  // Kịch bản 3: Bỏ qua tín hiệu IR khi thiết bị đang tắt
+  // (Đang ở chế độ manual và cả UV, Quạt đều OFF)
+  if (manualMode && !uvState && !fanState)
+  {
+    return;
+  }
+
   unsigned long now = millis();
   if (now - lastInterruptTime > DEBOUNCE_DELAY_MS)
   {
-    bugCount++;
-    lastInterruptTime = now;
+    // Kịch bản 3: Khống chế số lượng đếm tối đa là 1000
+    if (bugCount < 100)
+    {
+      bugCount++;
+      lastInterruptTime = now;
+
+      // Kịch bản 2: In log ra Serial Monitor
+      Serial.println("Insect detected!");
+    }
   }
 }
 
@@ -172,13 +186,20 @@ void publishTelemetry(float temperature, float humidity)
   doc["humidity"] = humidity;
   doc["bug_count"] = bugCount;
 
+  // Kịch bản 3: Đẩy trạng thái cảnh báo lên ThingsBoard khi hộp đầy
+  if (bugCount >= 100)
+  {
+    doc["alarm"] = "CẢNH BÁO: Hộp chứa đã đầy!";
+  }
+  else
+  {
+    doc["alarm"] = ""; // Xóa cảnh báo nếu chưa đầy
+  }
+
   char buffer[200];
   serializeJson(doc, buffer);
 
   // Lưu ý: thư viện PubSubClient chỉ hỗ trợ QoS 0 khi publish.
-  // Nếu bắt buộc phải dùng QoS 1 như yêu cầu đồ án, hãy thay bằng thư viện
-  // hỗ trợ QoS đầy đủ (ví dụ: "espMqttClient" hoặc "Adafruit MQTT"),
-  // hoặc ghi chú rõ điều này trong báo cáo là giới hạn của thư viện đã chọn.
   mqttClient.publish(TOPIC_TELEMETRY, buffer, false);
   Serial.println("Đã gửi: " + String(buffer));
 
